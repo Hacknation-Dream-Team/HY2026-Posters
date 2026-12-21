@@ -1,43 +1,44 @@
-Podczas prac nad projektem oraz w jego strukturze wspierano modelami sztucznej inteligencji, w tym:
+# Generator Plakatów Schronowych — Ochrona Ludności (A4)
 
-- Gemini Pro 3.1
-- Flash 3.6
-- Flash 3.7
-- Flash 3.8
-- Gemini Omni 1.1 Flash
-- Sonet 5.5
-- Fade 5.1
+Aplikacja webowa działająca **w 100% po stronie przeglądarki (pure frontend / static hosting)**, bez wymaganego backendu — gotowa do wdrożenia na **GitHub Pages**, Netlify, Cloudflare Pages lub dowolny serwer plików statycznych.
 
-# React + TypeScript + Vite
+## Funkcje
+- **Lokalna baza 86 520 obiektów ochronnych w Polsce** (`public/data/shelters.json` wygenerowany ze źródłowego `schrony.geojson` — zmniejszony z ~30 MB do ~7.1 MB surowego JSON / ~2.4 MB po gzip).
+- **Wyszukiwanie adresu i geolokalizacja**:
+  - wyszukiwanie przez OpenStreetMap Nominatim (z obsługą bezpośredniego wpisu współrzędnych `lat, lng`),
+  - pobieranie lokalizacji z GPS urządzenia,
+  - precyzyjne postawienie/przesunięcie pinezki kliknięciem na mapie MapLibre GL JS (z uwzględnieniem skalowania podglądu A4),
+  - automatyczne wyznaczanie **3 najbliższych schronów** wraz z odległością, szacowanym czasem marszu i dostępnością obiektu.
+- **6 szablonów plakatów A4** zgodnych z zasadami druku i komunikacji o zagrożeniach:
+  1. **Klasyczny Alarmowy (Domyślny)** — pasy biało-czerwone, duża mapa, 3 karty schronów.
+  2. **Oszczędny Druk B&W (Laserowy)** — układ czarno-biały o wysokim kontraście, mapa w skali szarości, minimalne zużycie tonera.
+  3. **Ochrona Ludności (ISO Żółto-Czarny)** — kolorystyka ostrzegawcza PN/ISO oraz legenda sygnałów syren alarmowych.
+  4. **Tablica Wspólnoty / Zarządcy** — układ ogłoszenia klatkowego z tabelą dostępności, punktem zbiórki i uwagami zarządcy.
+  5. **Infografika Krok-po-Kroku (Dwukolumnowa)** — mapa po lewej, procedura „Co zrobić w 60 sekund” po prawej.
+  6. **Szybka Nawigacja + Duży Kod QR** — wyróżniony kod QR do otwarcia trasy na telefonie oraz czas marszu pieszo.
+- **Druk A4 (`Ctrl+P` / `@media print`) oraz eksport PDF** bezpośrednio w przeglądarce (`html2canvas` + `jsPDF`).
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Uruchomienie lokalne i budowanie
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Budowanie statycznej paczki produkcyjnej (`dist/`):
 
+```bash
+npm run build
+```
+
+Opcjonalne odświeżenie zoptymalizowanej bazy `public/data/shelters.json` ze źródłowego `schrony.geojson`:
+
+```bash
+npm run build:data
+```
+
+## Publikacja na GitHub Pages
+Repozytorium zawiera konfigurację `base: './'` w `vite.config.ts` oraz workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), dzięki czemu po włączeniu GitHub Pages (*Source: GitHub Actions*) aplikacja buduje się i działa bez żadnego serwera backendowego.
+
+## Analiza edytora szablonów
+Zobacz szczegółową analizę techniczną i rekomendowany schemat wdrożenia: [`TEMPLATE_EDITOR_ANALYSIS.md`](TEMPLATE_EDITOR_ANALYSIS.md).
