@@ -13,10 +13,12 @@ import {
   FileCode2,
   Check,
   AlertCircle,
+  Palette,
 } from 'lucide-react';
-import type { PosterConfig, PosterTemplateId, PushpinState } from '../types/poster';
+import type { CustomTemplateSchema, PosterConfig, PosterTemplateId, PushpinState } from '../types/poster';
 import { POSTER_TEMPLATES, getTemplateMeta } from '../constants/templates';
 import { searchAddress, type GeocodeResult } from '../services/geocodingService';
+import { TemplateEditorPanel } from './TemplateEditorPanel';
 
 interface ControlSidebarProps {
   config: PosterConfig;
@@ -29,6 +31,13 @@ interface ControlSidebarProps {
   isGeneratingPdf: boolean;
   dbStatus: { state: 'loading' | 'ready' | 'error'; count: number; error?: string };
   onOpenEditorAnalysis: () => void;
+  savedCustomTemplates: CustomTemplateSchema[];
+  activeCustomTemplate: CustomTemplateSchema;
+  onSelectCustomTemplate: (id: string) => void;
+  onUpdateActiveCustomTemplate: (updater: (prev: CustomTemplateSchema) => CustomTemplateSchema) => void;
+  onCreateNewCustomTemplate: (preset?: CustomTemplateSchema) => void;
+  onDeleteActiveCustomTemplate: () => void;
+  onImportCustomTemplate: (schema: CustomTemplateSchema) => void;
 }
 
 const QUICK_CITIES = [
@@ -50,8 +59,15 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   isGeneratingPdf,
   dbStatus,
   onOpenEditorAnalysis,
+  savedCustomTemplates,
+  activeCustomTemplate,
+  onSelectCustomTemplate,
+  onUpdateActiveCustomTemplate,
+  onCreateNewCustomTemplate,
+  onDeleteActiveCustomTemplate,
+  onImportCustomTemplate,
 }) => {
-  const [activeTab, setActiveTab] = useState<'location' | 'templates' | 'customize'>('location');
+  const [activeTab, setActiveTab] = useState<'location' | 'templates' | 'customize' | 'editor'>('location');
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<GeocodeResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -135,42 +151,57 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         )}
 
         {/* TABS */}
-        <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl mt-4 border border-slate-800 text-xs font-bold">
+        <div className="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl mt-4 border border-slate-800 text-[11px] font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('location')}
-            className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
+            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
               activeTab === 'location'
                 ? 'bg-red-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
-            <span>1. Adres</span>
+            <span>Adres</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('templates')}
-            className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
+            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
               activeTab === 'templates'
                 ? 'bg-red-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
             <LayoutTemplate className="w-3.5 h-3.5" />
-            <span>2. Szablony (6)</span>
+            <span>Szablony</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('customize')}
-            className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
+            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
               activeTab === 'customize'
                 ? 'bg-red-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span>3. Opcje</span>
+            <span>Opcje</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('editor');
+              setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
+            }}
+            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
+              activeTab === 'editor'
+                ? 'bg-violet-600 text-white shadow'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Palette className="w-3.5 h-3.5" />
+            <span>Edytor</span>
           </button>
         </div>
       </div>
@@ -446,6 +477,21 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               ))}
             </div>
           </div>
+        )}
+
+        {activeTab === 'editor' && (
+          <TemplateEditorPanel
+            savedTemplates={savedCustomTemplates}
+            activeSchema={activeCustomTemplate}
+            onSelectSaved={(id) => {
+              onSelectCustomTemplate(id);
+              setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
+            }}
+            onUpdateActive={onUpdateActiveCustomTemplate}
+            onCreateNew={onCreateNewCustomTemplate}
+            onDeleteActive={onDeleteActiveCustomTemplate}
+            onImportSchema={onImportCustomTemplate}
+          />
         )}
       </div>
 

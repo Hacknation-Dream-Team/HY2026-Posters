@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import type { MapViewState, PosterConfig, PushpinState } from './types/poster';
+import type { CustomTemplateSchema, MapViewState, PosterConfig, PushpinState } from './types/poster';
 import { DEFAULT_POSTER_CONFIG, POSTER_TEMPLATES } from './constants/templates';
+import {
+  CUSTOM_TEMPLATE_PRESETS,
+  loadSavedCustomTemplates,
+  saveCustomTemplates,
+} from './constants/templateEditorPresets';
 import {
   findNearestShelters,
   loadShelterDatabase,
@@ -24,6 +29,12 @@ export default function App() {
   }>({ state: 'loading', count: 0 });
 
   const [config, setConfig] = useState<PosterConfig>(DEFAULT_POSTER_CONFIG);
+  const [savedCustomTemplates, setSavedCustomTemplates] = useState<CustomTemplateSchema[]>(() =>
+    loadSavedCustomTemplates()
+  );
+  const [activeCustomId, setActiveCustomId] = useState<string>(
+    () => loadSavedCustomTemplates()[0]?.id || CUSTOM_TEMPLATE_PRESETS[0].id
+  );
   const [pushpin, setPushpin] = useState<PushpinState | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
@@ -65,6 +76,58 @@ export default function App() {
     return () => {
       active = false;
     };
+  }, []);
+
+  const activeCustomTemplate = useMemo(
+    () =>
+      savedCustomTemplates.find((t) => t.id === activeCustomId) ||
+      savedCustomTemplates[0] ||
+      CUSTOM_TEMPLATE_PRESETS[0],
+    [savedCustomTemplates, activeCustomId]
+  );
+
+  useEffect(() => {
+    saveCustomTemplates(savedCustomTemplates);
+  }, [savedCustomTemplates]);
+
+  const handleUpdateActiveCustomTemplate = useCallback(
+    (updater: (prev: CustomTemplateSchema) => CustomTemplateSchema) => {
+      setSavedCustomTemplates((prevList) =>
+        prevList.map((item) => (item.id === activeCustomTemplate.id ? updater(item) : item))
+      );
+      setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
+    },
+    [activeCustomTemplate.id]
+  );
+
+  const handleCreateNewCustomTemplate = useCallback(
+    (preset?: CustomTemplateSchema) => {
+      const base = preset || activeCustomTemplate;
+      const created: CustomTemplateSchema = {
+        ...base,
+        id: `custom-${Date.now()}`,
+        name: `${base.name} (kopia)`,
+      };
+      setSavedCustomTemplates((prev) => [...prev, created]);
+      setActiveCustomId(created.id);
+      setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
+    },
+    [activeCustomTemplate]
+  );
+
+  const handleDeleteActiveCustomTemplate = useCallback(() => {
+    setSavedCustomTemplates((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = prev.filter((t) => t.id !== activeCustomTemplate.id);
+      setActiveCustomId(next[0].id);
+      return next;
+    });
+  }, [activeCustomTemplate.id]);
+
+  const handleImportCustomTemplate = useCallback((schema: CustomTemplateSchema) => {
+    setSavedCustomTemplates((prev) => [...prev, schema]);
+    setActiveCustomId(schema.id);
+    setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
   }, []);
 
   const nearestShelters = useMemo(() => {
@@ -167,6 +230,13 @@ export default function App() {
           isGeneratingPdf={isGeneratingPdf}
           dbStatus={dbStatus}
           onOpenEditorAnalysis={() => setIsAnalysisOpen(true)}
+          savedCustomTemplates={savedCustomTemplates}
+          activeCustomTemplate={activeCustomTemplate}
+          onSelectCustomTemplate={(id) => setActiveCustomId(id)}
+          onUpdateActiveCustomTemplate={handleUpdateActiveCustomTemplate}
+          onCreateNewCustomTemplate={handleCreateNewCustomTemplate}
+          onDeleteActiveCustomTemplate={handleDeleteActiveCustomTemplate}
+          onImportCustomTemplate={handleImportCustomTemplate}
         />
 
         <main className="poster-print-main flex-1 flex flex-col min-w-0 h-full bg-slate-300 overflow-hidden">
@@ -182,7 +252,7 @@ export default function App() {
                   key={tmpl.id}
                   type="button"
                   onClick={() => setConfig((prev) => ({ ...prev, templateId: tmpl.id }))}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
                     active
                       ? 'bg-red-600 text-white shadow'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
@@ -196,6 +266,21 @@ export default function App() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }))}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
+                config.templateId === 'custom-editor'
+                  ? 'bg-violet-600 text-white shadow'
+                  : 'bg-slate-800 text-violet-300 hover:bg-slate-700'
+              }`}
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full border border-white/40"
+                style={{ backgroundColor: activeCustomTemplate.theme.accentColor }}
+              />
+              <span>Własny: {activeCustomTemplate.name}</span>
+            </button>
           </div>
 
           {/* SCALED A4 PREVIEW AREA */}
@@ -203,6 +288,7 @@ export default function App() {
             <PosterPreview
               posterContainerRef={posterContainerRef}
               config={config}
+              customSchema={activeCustomTemplate}
               pushpin={pushpin}
               nearestShelters={nearestShelters}
               generatedDate={generatedDate}

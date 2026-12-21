@@ -34,7 +34,43 @@ export type PosterTemplateId =
   | 'civil-defense-iso'
   | 'housing-notice'
   | 'action-split'
-  | 'compact-qr-field';
+  | 'compact-qr-field'
+  | 'custom-editor';
+
+export type CustomTemplateSectionKey =
+  | 'pin-address'
+  | 'shelters'
+  | 'evacuation-steps'
+  | 'siren-guide'
+  | 'notes-footer';
+
+export type StripeVariant = 'red-white' | 'amber-black' | 'mono' | 'none';
+
+export interface CustomTemplateSchema {
+  id: string;
+  name: string;
+  version: 1;
+  theme: {
+    stripeVariant: StripeVariant;
+    headerBg: string;
+    headerText: string;
+    accentColor: string;
+    surfaceBg: string;
+    borderColor: string;
+    mapGrayscale: boolean;
+  };
+  layout: {
+    bodyMode: 'map-full' | 'split-left-map' | 'split-right-map';
+    sheltersStyle: 'cards-3' | 'rows-3';
+    qrPlacement: 'header' | 'footer' | 'hidden';
+  };
+  sectionsOrder: CustomTemplateSectionKey[];
+  hiddenSections: CustomTemplateSectionKey[];
+  defaults: {
+    title: string;
+    subtitle: string;
+  };
+}
 
 export interface EmergencyContact {
   label: string;

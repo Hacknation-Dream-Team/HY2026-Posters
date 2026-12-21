@@ -1,8 +1,9 @@
 import React from 'react';
-import type { NearestShelter, PosterConfig, PushpinState } from '../../types/poster';
+import type { CustomTemplateSchema, NearestShelter, PosterConfig, PushpinState } from '../../types/poster';
 import { formatDistance } from '../../services/shelterService';
 import { getTemplateMeta } from '../../constants/templates';
 import { MapSlot } from '../MapSlotContext';
+import { CustomTemplateRenderer } from './CustomTemplateRenderer';
 import {
   AvailabilityBadge,
   CivilDefenseEmblem,
@@ -13,6 +14,7 @@ import {
 
 export interface PosterTemplateProps {
   config: PosterConfig;
+  customSchema?: CustomTemplateSchema;
   pushpin: PushpinState | null;
   nearestShelters: NearestShelter[];
   generatedDate: string;
@@ -1405,6 +1407,19 @@ const CompactQrFieldTemplate: React.FC<PosterTemplateProps> = (props) => {
 
 export const PosterTemplateRenderer: React.FC<PosterTemplateProps> = (props) => {
   switch (props.config.templateId) {
+    case 'custom-editor':
+      if (props.customSchema) {
+        return (
+          <CustomTemplateRenderer
+            schema={props.customSchema}
+            config={props.config}
+            pushpin={props.pushpin}
+            nearestShelters={props.nearestShelters}
+            generatedDate={props.generatedDate}
+          />
+        );
+      }
+      return <ClassicHazardTemplate {...props} />;
     case 'high-contrast-mono':
       return <HighContrastMonoTemplate {...props} />;
     case 'civil-defense-iso':

@@ -83,5 +83,17 @@ export const DEFAULT_POSTER_CONFIG: PosterConfig = {
 };
 
 export function getTemplateMeta(id: PosterTemplateId): TemplateMetadata {
+  if (id === 'custom-editor') {
+    return {
+      id: 'custom-editor',
+      name: 'Własny szablon (Edytor)',
+      badge: 'Edytor',
+      shortDesc: 'Szablon stworzony w edytorze wizualnym.',
+      printPrinciple: 'Kontrola kontrastu WCAG i stały format A4.',
+      accentHex: '#7c3aed',
+      defaultTitle: 'GDZIE SIĘ UKRYĆ?',
+      defaultSubtitle: 'Mapa najbliższych schronów i zasady postępowania',
+    };
+  }
   return POSTER_TEMPLATES.find((t) => t.id === id) || POSTER_TEMPLATES[0];
 }
