@@ -29,7 +29,13 @@ interface ControlSidebarProps {
   onPrint: () => void;
   onDownloadPdf: () => void;
   isGeneratingPdf: boolean;
-  dbStatus: { state: 'loading' | 'ready' | 'error'; count: number; error?: string };
+  dbStatus: {
+    state: 'loading' | 'ready' | 'error';
+    count: number;
+    sourceModified?: string | null;
+    govUpdateAvailable?: boolean;
+    error?: string;
+  };
   onOpenEditorAnalysis: () => void;
   savedCustomTemplates: CustomTemplateSchema[];
   activeCustomTemplate: CustomTemplateSchema;
@@ -135,13 +141,34 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               100% frontend (działa na GitHub Pages bez serwera)
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 flex-shrink-0">
+          <span
+            title={
+              dbStatus.sourceModified
+                ? `Źródło: dane.gov.pl (${new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')})`
+                : 'Lokalna baza obiektów ochronnych'
+            }
+            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 flex-shrink-0"
+          >
             <Database className="w-3 h-3 text-emerald-400" />
             {dbStatus.state === 'loading' && 'Ładowanie...'}
             {dbStatus.state === 'ready' && `${dbStatus.count.toLocaleString('pl-PL')}`}
             {dbStatus.state === 'error' && 'Błąd bazy'}
           </span>
         </div>
+
+        {dbStatus.state === 'ready' && dbStatus.sourceModified && (
+          <div className="mt-2 text-[10px] text-slate-400 flex items-center justify-between gap-2">
+            <span>
+              Baza rządowa (dane.gov.pl):{' '}
+              <strong className="text-slate-200">
+                {new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')}
+              </strong>
+            </span>
+            {dbStatus.govUpdateAvailable && (
+              <span className="text-amber-300 font-semibold">Dostępna nowsza w API</span>
+            )}
+          </div>
+        )}
 
         {dbStatus.state === 'error' && (
           <div className="mt-2 p-2 rounded bg-red-950/70 border border-red-700 text-red-200 text-[11px] flex items-center gap-1.5">

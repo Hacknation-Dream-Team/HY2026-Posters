@@ -8,6 +8,7 @@ import {
   saveCustomTemplates,
 } from './constants/templateEditorPresets';
 import {
+  checkGovernmentDatasetStatus,
   findNearestShelters,
   loadShelterDatabase,
   type LoadedShelterDatabase,
@@ -25,6 +26,8 @@ export default function App() {
   const [dbStatus, setDbStatus] = useState<{
     state: 'loading' | 'ready' | 'error';
     count: number;
+    sourceModified?: string | null;
+    govUpdateAvailable?: boolean;
     error?: string;
   }>({ state: 'loading', count: 0 });
 
@@ -61,7 +64,18 @@ export default function App() {
       .then((db) => {
         if (!active) return;
         setShelterDb(db);
-        setDbStatus({ state: 'ready', count: db.totalCount });
+        setDbStatus({
+          state: 'ready',
+          count: db.totalCount,
+          sourceModified: db.sourceModified,
+        });
+        void checkGovernmentDatasetStatus(db.sourceModified).then((freshness) => {
+          if (!active || !freshness) return;
+          setDbStatus((prev) => ({
+            ...prev,
+            govUpdateAvailable: freshness.isNewerThanLocal,
+          }));
+        });
       })
       .catch((err) => {
         if (!active) return;

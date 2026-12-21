@@ -6,8 +6,8 @@ import type {
   ShelterPoint,
 } from '../types/poster';
 
-interface CompactShelterPayload {
-  v: number;
+interface CompactShelterPayloadV1 {
+  v: 1;
   defaultName?: string;
   defaultKind?: string;
   dost: string[];
@@ -17,16 +17,47 @@ interface CompactShelterPayload {
   items: [number, number, string, number, number, number, number, string][];
 }
 
+interface CompactShelterPayloadV2 {
+  v: 2;
+  meta?: {
+    source?: string;
+    sourceModified?: string | null;
+    syncedAt?: string;
+    count?: number;
+  };
+  nazwa: string[];
+  rodzaj: string[];
+  dost: string[];
+  gmina: string[];
+  powiat: string[];
+  woj: string[];
+  items: [number, number, string, number, number, number, number, string, number, number][];
+}
+
+type CompactShelterPayload = CompactShelterPayloadV1 | CompactShelterPayloadV2;
+
 export interface LoadedShelterDatabase {
   points: ShelterPoint[];
   coordsFlat: Float64Array;
   geojson: ShelterGeoJsonCollection<ShelterFeatureProperties>;
   totalCount: number;
+  sourceModified: string | null;
+  syncedAt: string | null;
+}
+
+export interface GovDatasetFreshness {
+  latestModified: string | null;
+  resourceUrl: string | null;
+  isNewerThanLocal: boolean;
 }
 
 let cachedPromise: Promise<LoadedShelterDatabase> | null = null;
 
-function buildIndexFromPoints(points: ShelterPoint[]): LoadedShelterDatabase {
+function buildIndexFromPoints(
+  points: ShelterPoint[],
+  sourceModified: string | null = null,
+  syncedAt: string | null = null
+): LoadedShelterDatabase {
   const count = points.length;
   const coordsFlat = new Float64Array(count * 2);
   const features: ShelterGeoJsonFeature<ShelterFeatureProperties>[] = new Array(count);
@@ -62,10 +93,36 @@ function buildIndexFromPoints(points: ShelterPoint[]): LoadedShelterDatabase {
       features,
     },
     totalCount: count,
+    sourceModified,
+    syncedAt,
   };
 }
 
 function parseCompactPayload(payload: CompactShelterPayload): LoadedShelterDatabase {
+  if (payload.v === 2) {
+    const points: ShelterPoint[] = new Array(payload.items.length);
+    for (let i = 0; i < payload.items.length; i++) {
+      const item = payload.items[i];
+      points[i] = {
+        lng: item[0],
+        lat: item[1],
+        adres: item[2] || 'Brak dokładnego adresu',
+        dostepnosc: payload.dost[item[3]] || 'Brak danych',
+        gmina: payload.gmina[item[4]] || '',
+        powiat: payload.powiat[item[5]] || '',
+        wojewodztwo: payload.woj[item[6]] || '',
+        id: item[7] || `SCH-${i}`,
+        nazwa: payload.nazwa[item[8]] || 'Miejsce ochronne',
+        rodzaj: payload.rodzaj[item[9]] || 'Obiekt ochrony ludności',
+      };
+    }
+    return buildIndexFromPoints(
+      points,
+      payload.meta?.sourceModified || null,
+      payload.meta?.syncedAt || null
+    );
+  }
+
   const defaultName = payload.defaultName || 'Miejsce ochronne';
   const defaultKind = payload.defaultKind || 'Obiekt ochrony ludności';
   const points: ShelterPoint[] = new Array(payload.items.length);
@@ -89,7 +146,9 @@ function parseCompactPayload(payload: CompactShelterPayload): LoadedShelterDatab
   return buildIndexFromPoints(points);
 }
 
-function parseRawGeoJson(raw: ShelterGeoJsonCollection<Partial<ShelterFeatureProperties>>): LoadedShelterDatabase {
+function parseRawGeoJson(
+  raw: ShelterGeoJsonCollection<Partial<ShelterFeatureProperties>>
+): LoadedShelterDatabase {
   const features = Array.isArray(raw.features) ? raw.features : [];
   const points: ShelterPoint[] = [];
 
@@ -116,8 +175,8 @@ function parseRawGeoJson(raw: ShelterGeoJsonCollection<Partial<ShelterFeaturePro
 }
 
 /**
- * Loads the client-side shelter database once and keeps a typed-array index
- * for instant nearest-shelter lookups with zero backend calls.
+ * Loads the static JSON shelter database (synced from dane.gov.pl via GitHub Actions)
+ * and builds a typed-array index for <2ms nearest-shelter lookups in the browser.
  */
 export function loadShelterDatabase(): Promise<LoadedShelterDatabase> {
   if (cachedPromise) return cachedPromise;
@@ -155,6 +214,35 @@ export function loadShelterDatabase(): Promise<LoadedShelterDatabase> {
   return cachedPromise;
 }
 
+/**
+ * Checks live metadata from dane.gov.pl (CORS-enabled) to see when KG PSP last updated the registry.
+ */
+export async function checkGovernmentDatasetStatus(
+  localModified: string | null
+): Promise<GovDatasetFreshness | null> {
+  try {
+    const res = await fetch('https://api.dane.gov.pl/1.4/datasets/28058/resources');
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      data?: Array<{ attributes?: { format?: string; modified?: string; file_url?: string } }>;
+    };
+    const csvMeta =
+      json.data?.find((item) => item?.attributes?.format === 'csv') || json.data?.[0];
+    const latestModified = csvMeta?.attributes?.modified || null;
+    const isNewerThanLocal =
+      Boolean(latestModified && localModified) &&
+      new Date(latestModified!).getTime() > new Date(localModified!).getTime();
+
+    return {
+      latestModified,
+      resourceUrl: csvMeta?.attributes?.file_url || null,
+      isNewerThanLocal,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371000;
   const toRad = Math.PI / 180;
@@ -176,9 +264,6 @@ export function formatDistance(meters: number): string {
   return `${(meters / 1000).toFixed(1)} km`;
 }
 
-/**
- * Finds top K nearest shelters across all 86k+ points in <2ms using flat typed coords.
- */
 export function findNearestShelters(
   db: LoadedShelterDatabase,
   pinLat: number,

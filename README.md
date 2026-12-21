@@ -3,13 +3,16 @@
 Aplikacja webowa działająca **w 100% po stronie przeglądarki (pure frontend / static hosting)**, bez wymaganego backendu — gotowa do wdrożenia na **GitHub Pages**, Netlify, Cloudflare Pages lub dowolny serwer plików statycznych.
 
 ## Funkcje
-- **Lokalna baza 86 520 obiektów ochronnych w Polsce** (`public/data/shelters.json` wygenerowany ze źródłowego `schrony.geojson` — zmniejszony z ~30 MB do ~7.1 MB surowego JSON / ~2.4 MB po gzip).
+- **Automatycznie aktualizowana baza obiektów ochronnych z `dane.gov.pl` / `gdziesieukryc.pl`** (ok. 90 044 punktów w Polsce):
+  - zoptymalizowana paczka `public/data/shelters.json` (~7.7 MB JSON / ~2.5 MB gzip) dla natychmiastowego działania w przeglądarce bez backendu,
+  - cykliczny workflow GitHub Actions [`.github/workflows/update-shelters.yml`](.github/workflows/update-shelters.yml) (uruchamiany 2 razy w tygodniu oraz ręcznie) pobiera najnowszy plik CSV z API `dane.gov.pl` (zbiór `28058`) i aktualizuje `public/data/shelters.json`,
+  - dodatkowo w trakcie budowy GitHub Pages ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) baza może być odświeżona z `dane.gov.pl` przed `npm run build`, a aplikacja w przeglądarce sprawdza przez API `dane.gov.pl` datę ostatniej aktualizacji rejestru.
 - **Wyszukiwanie adresu i geolokalizacja**:
   - wyszukiwanie przez OpenStreetMap Nominatim (z obsługą bezpośredniego wpisu współrzędnych `lat, lng`),
   - pobieranie lokalizacji z GPS urządzenia,
   - precyzyjne postawienie/przesunięcie pinezki kliknięciem na mapie MapLibre GL JS (z uwzględnieniem skalowania podglądu A4),
   - automatyczne wyznaczanie **3 najbliższych schronów** wraz z odległością, szacowanym czasem marszu i dostępnością obiektu.
-- **6 wbudowanych szablonów plakatów A4** zgodnych z zasadami druku i komunikacji o zagrożeniach:
+- **6 wbudowanych szablonów plakatów A4** — każdy w osobnym pliku w `src/templates/` (`classicHazard.tsx`, `highContrastMono.tsx`, `civilDefenseIso.tsx`, `housingNotice.tsx`, `actionSplit.tsx`, `compactQrField.tsx`), zgodnych z zasadami druku i komunikacji o zagrożeniach:
   1. **Klasyczny Alarmowy (Domyślny)** — pasy biało-czerwone, duża mapa, 3 karty schronów.
   2. **Oszczędny Druk B&W (Laserowy)** — układ czarno-biały o wysokim kontraście, mapa w skali szarości, minimalne zużycie tonera.
   3. **Ochrona Ludności (ISO Żółto-Czarny)** — kolorystyka ostrzegawcza PN/ISO oraz legenda sygnałów syren alarmowych.
@@ -35,7 +38,7 @@ Budowanie statycznej paczki produkcyjnej (`dist/`):
 npm run build
 ```
 
-Opcjonalne odświeżenie zoptymalizowanej bazy `public/data/shelters.json` ze źródłowego `schrony.geojson`:
+Odświeżenie zoptymalizowanej bazy `public/data/shelters.json` z API `dane.gov.pl` (z automatycznym fallbackiem do lokalnego `schrony.geojson`):
 
 ```bash
 npm run build:data

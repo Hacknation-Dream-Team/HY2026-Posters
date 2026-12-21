@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { PosterTemplateProps } from './poster/PosterTemplates';
-import { PosterTemplateRenderer } from './poster/PosterTemplates';
+import { getTemplateDefinition, type PosterTemplateProps } from '../templates';
 
 interface PosterPreviewProps extends PosterTemplateProps {
   posterContainerRef: React.RefObject<HTMLDivElement | null>;
@@ -34,6 +33,10 @@ export const PosterPreview: React.FC<PosterPreviewProps> = ({
     };
   }, []);
 
+  const { Component: ActiveTemplateComponent } = getTemplateDefinition(
+    templateProps.config.templateId
+  );
+
   return (
     <div
       ref={wrapperRef}
@@ -55,7 +58,7 @@ export const PosterPreview: React.FC<PosterPreviewProps> = ({
             transform: `scale(${scale})`,
           }}
         >
-          <PosterTemplateRenderer {...templateProps} />
+          <ActiveTemplateComponent {...templateProps} />
         </div>
       </div>
     </div>
