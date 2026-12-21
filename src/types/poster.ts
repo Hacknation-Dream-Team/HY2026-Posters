@@ -33,7 +33,6 @@ export type PosterTemplateId =
   | 'high-contrast-mono'
   | 'civil-defense-iso'
   | 'housing-notice'
-  | 'action-split'
   | 'compact-qr-field'
   | 'custom-editor';
 

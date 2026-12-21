@@ -12,13 +12,12 @@ Aplikacja webowa działająca **w 100% po stronie przeglądarki (pure frontend /
   - pobieranie lokalizacji z GPS urządzenia,
   - precyzyjne postawienie/przesunięcie pinezki kliknięciem na mapie MapLibre GL JS (z uwzględnieniem skalowania podglądu A4),
   - automatyczne wyznaczanie **3 najbliższych schronów** wraz z odległością, szacowanym czasem marszu i dostępnością obiektu.
-- **6 wbudowanych szablonów plakatów A4** — każdy w osobnym pliku w `src/templates/` (`classicHazard.tsx`, `highContrastMono.tsx`, `civilDefenseIso.tsx`, `housingNotice.tsx`, `actionSplit.tsx`, `compactQrField.tsx`), zgodnych z zasadami druku i komunikacji o zagrożeniach:
+- **5 wbudowanych szablonów plakatów A4** — każdy w osobnym pliku w `src/templates/` (`classicHazard.tsx`, `highContrastMono.tsx`, `civilDefenseIso.tsx`, `housingNotice.tsx`, `compactQrField.tsx`), zgodnych z zasadami druku i komunikacji o zagrożeniach:
   1. **Klasyczny Alarmowy (Domyślny)** — pasy biało-czerwone, duża mapa, 3 karty schronów.
   2. **Oszczędny Druk B&W (Laserowy)** — układ czarno-biały o wysokim kontraście, mapa w skali szarości, minimalne zużycie tonera.
   3. **Ochrona Ludności (ISO Żółto-Czarny)** — kolorystyka ostrzegawcza PN/ISO oraz legenda sygnałów syren alarmowych.
   4. **Tablica Wspólnoty / Zarządcy** — układ ogłoszenia klatkowego z tabelą dostępności, punktem zbiórki i uwagami zarządcy.
-  5. **Infografika Krok-po-Kroku (Dwukolumnowa)** — mapa po lewej, procedura „Co zrobić w 60 sekund” po prawej.
-  6. **Szybka Nawigacja + Duży Kod QR** — wyróżniony kod QR do otwarcia trasy na telefonie oraz czas marszu pieszo.
+  5. **Szybka Nawigacja + Duży Kod QR** — wyróżniony kod QR do otwarcia trasy na telefonie oraz czas marszu pieszo.
 - **Edytor własnych szablonów** (zakładka **Edytor**):
   - tworzenie i zapisywanie własnych szablonów w `localStorage` przeglądarki,
   - zmiana układu (pełna mapa / podział dwukolumnowy), kolejności sekcji, stylu pasów i kolorów Hex z kontrolą kontrastu WCAG,

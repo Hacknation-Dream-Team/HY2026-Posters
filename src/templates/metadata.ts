@@ -44,21 +44,10 @@ export const HOUSING_NOTICE_META: TemplateMetadata = {
   defaultSubtitle: 'Wykaz wyznaczonych miejsc ochronnych oraz numerów alarmowych',
 };
 
-export const ACTION_SPLIT_META: TemplateMetadata = {
-  id: 'action-split',
-  name: 'Infografika Krok-po-Kroku (Dwukolumnowa)',
-  badge: 'Kandydat #4 • Procedura 1-2-3',
-  shortDesc: 'Mapa po lewej i pionowy panel „Co zrobić w 60 sekund” po prawej stronie plakatu.',
-  printPrinciple: 'Zasada szybkiego skanowania wzrokiem: lokalizacja + instrukcja odłączenia mediów na jednym ekranie.',
-  accentHex: '#b91c1c',
-  defaultTitle: 'PLAN EWAKUACJI I SCHRONIENIA',
-  defaultSubtitle: 'Sprawdź trasę dojścia oraz wykonaj 4 kroki bezpieczeństwa przed wyjściem',
-};
-
 export const COMPACT_QR_FIELD_META: TemplateMetadata = {
   id: 'compact-qr-field',
   name: 'Szybka Nawigacja + Duży Kod QR',
-  badge: 'Kandydat #5 • Mobilny QR',
+  badge: 'Kandydat #4 • Mobilny QR',
   shortDesc: 'Wyraźny kod QR do nawigacji w telefonie, czas marszu pieszo i skrócone kompendium kryzysowe.',
   printPrinciple: 'Łączy druk stacjonarny z natychmiastowym przeniesieniem trasy GPS na smartfon mieszkańca.',
   accentHex: '#0f766e',
@@ -82,7 +71,6 @@ export const TEMPLATE_META_MAP: Record<PosterTemplateId, TemplateMetadata> = {
   'high-contrast-mono': HIGH_CONTRAST_MONO_META,
   'civil-defense-iso': CIVIL_DEFENSE_ISO_META,
   'housing-notice': HOUSING_NOTICE_META,
-  'action-split': ACTION_SPLIT_META,
   'compact-qr-field': COMPACT_QR_FIELD_META,
   'custom-editor': CUSTOM_EDITOR_META,
 };

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { CustomTemplateSchema, MapViewState, PosterConfig, PushpinState } from './types/poster';
-import { DEFAULT_POSTER_CONFIG, POSTER_TEMPLATES } from './constants/templates';
+import { DEFAULT_POSTER_CONFIG } from './constants/templates';
 import {
   CUSTOM_TEMPLATE_PRESETS,
   loadSavedCustomTemplates,
@@ -254,49 +254,6 @@ export default function App() {
         />
 
         <main className="poster-print-main flex-1 flex flex-col min-w-0 h-full bg-slate-300 overflow-hidden">
-          {/* QUICK TEMPLATE SWITCHER BAR (HIDDEN IN PRINT) */}
-          <div className="no-print bg-slate-900/95 border-b border-slate-700 px-4 py-2 flex items-center gap-2 overflow-x-auto flex-shrink-0">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex-shrink-0 mr-1">
-              Szablon:
-            </span>
-            {POSTER_TEMPLATES.map((tmpl) => {
-              const active = config.templateId === tmpl.id;
-              return (
-                <button
-                  key={tmpl.id}
-                  type="button"
-                  onClick={() => setConfig((prev) => ({ ...prev, templateId: tmpl.id }))}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
-                    active
-                      ? 'bg-red-600 text-white shadow'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
-                  }`}
-                >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full border border-white/40"
-                    style={{ backgroundColor: tmpl.accentHex }}
-                  />
-                  <span>{tmpl.name}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }))}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
-                config.templateId === 'custom-editor'
-                  ? 'bg-violet-600 text-white shadow'
-                  : 'bg-slate-800 text-violet-300 hover:bg-slate-700'
-              }`}
-            >
-              <span
-                className="w-2.5 h-2.5 rounded-full border border-white/40"
-                style={{ backgroundColor: activeCustomTemplate.theme.accentColor }}
-              />
-              <span>Własny: {activeCustomTemplate.name}</span>
-            </button>
-          </div>
-
           {/* SCALED A4 PREVIEW AREA */}
           <div className="flex-1 min-h-0 overflow-hidden print:overflow-visible">
             <PosterPreview

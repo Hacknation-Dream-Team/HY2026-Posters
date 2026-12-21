@@ -3,11 +3,9 @@ import { ClassicHazardTemplate } from './classicHazard';
 import { HighContrastMonoTemplate } from './highContrastMono';
 import { CivilDefenseIsoTemplate } from './civilDefenseIso';
 import { HousingNoticeTemplate } from './housingNotice';
-import { ActionSplitTemplate } from './actionSplit';
 import { CompactQrFieldTemplate } from './compactQrField';
 import { CustomEditorTemplate } from './customEditor';
 import {
-  ACTION_SPLIT_META,
   CIVIL_DEFENSE_ISO_META,
   CLASSIC_HAZARD_META,
   COMPACT_QR_FIELD_META,
@@ -22,7 +20,6 @@ export const BUILTIN_TEMPLATE_DEFINITIONS: PosterTemplateDefinition[] = [
   { meta: HIGH_CONTRAST_MONO_META, Component: HighContrastMonoTemplate },
   { meta: CIVIL_DEFENSE_ISO_META, Component: CivilDefenseIsoTemplate },
   { meta: HOUSING_NOTICE_META, Component: HousingNoticeTemplate },
-  { meta: ACTION_SPLIT_META, Component: ActionSplitTemplate },
   { meta: COMPACT_QR_FIELD_META, Component: CompactQrFieldTemplate },
 ];
 
@@ -31,7 +28,6 @@ export const ALL_TEMPLATE_DEFINITIONS: Record<PosterTemplateId, PosterTemplateDe
   'high-contrast-mono': { meta: HIGH_CONTRAST_MONO_META, Component: HighContrastMonoTemplate },
   'civil-defense-iso': { meta: CIVIL_DEFENSE_ISO_META, Component: CivilDefenseIsoTemplate },
   'housing-notice': { meta: HOUSING_NOTICE_META, Component: HousingNoticeTemplate },
-  'action-split': { meta: ACTION_SPLIT_META, Component: ActionSplitTemplate },
   'compact-qr-field': { meta: COMPACT_QR_FIELD_META, Component: CompactQrFieldTemplate },
   'custom-editor': { meta: TEMPLATE_META_MAP['custom-editor'], Component: CustomEditorTemplate },
 };

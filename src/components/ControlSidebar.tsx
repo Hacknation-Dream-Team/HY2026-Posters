@@ -19,6 +19,7 @@ import type { CustomTemplateSchema, PosterConfig, PosterTemplateId, PushpinState
 import { POSTER_TEMPLATES, getTemplateMeta } from '../constants/templates';
 import { searchAddress, type GeocodeResult } from '../services/geocodingService';
 import { TemplateEditorPanel } from './TemplateEditorPanel';
+import { TemplateThumbnail } from './TemplateThumbnail';
 
 interface ControlSidebarProps {
   config: PosterConfig;
@@ -45,14 +46,6 @@ interface ControlSidebarProps {
   onDeleteActiveCustomTemplate: () => void;
   onImportCustomTemplate: (schema: CustomTemplateSchema) => void;
 }
-
-const QUICK_CITIES = [
-  { label: 'Poznań, Centrum', lat: 52.4064, lng: 16.9299, address: 'Poznań, Śródmieście' },
-  { label: 'Warszawa, Śródmieście', lat: 52.2297, lng: 21.0122, address: 'ul. Marszałkowska 100, Warszawa' },
-  { label: 'Kraków, Rynek', lat: 50.0619, lng: 19.9369, address: 'Rynek Główny, Kraków' },
-  { label: 'Wrocław, Rynek', lat: 51.11, lng: 17.032, address: 'Rynek, Wrocław' },
-  { label: 'Gdańsk, Długa', lat: 54.3497, lng: 18.6534, address: 'ul. Długa, Gdańsk' },
-];
 
 export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   config,
@@ -296,25 +289,6 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               </button>
             </div>
 
-            <div>
-              <div className="text-xs font-semibold text-slate-400 mb-2">Szybki wybór lokalizacji:</div>
-              <div className="grid grid-cols-2 gap-2">
-                {QUICK_CITIES.map((city) => (
-                  <button
-                    key={city.label}
-                    type="button"
-                    onClick={() => {
-                      setQuery(city.address);
-                      onSelectCoordinates(city.lat, city.lng, city.address, 15);
-                    }}
-                    className="text-left text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-2 rounded-lg text-slate-200 truncate transition cursor-pointer"
-                  >
-                    📍 {city.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="p-3 bg-slate-800/60 rounded-lg border border-slate-700 text-xs text-slate-400 space-y-1.5">
               <div className="font-bold text-slate-200">2. Postaw pinezkę na mapie</div>
               <p>
@@ -337,60 +311,39 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         )}
 
         {activeTab === 'templates' && (
-          <div className="space-y-3">
-            <div className="text-xs text-slate-400">
-              Wybierz spośród szablonu domyślnego oraz 5 propozycji zaprojektowanych zgodnie z zasadami druku A4 i komunikacji kryzysowej:
-            </div>
-
-            <div className="space-y-2.5">
-              {POSTER_TEMPLATES.map((tmpl) => {
-                const isSelected = config.templateId === tmpl.id;
-                return (
-                  <button
-                    key={tmpl.id}
-                    type="button"
-                    onClick={() =>
-                      setConfig((prev) => ({
-                        ...prev,
-                        templateId: tmpl.id as PosterTemplateId,
-                      }))
-                    }
-                    className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
-                      isSelected
-                        ? 'bg-slate-800 border-red-500 ring-1 ring-red-500/60 shadow-lg'
-                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-3 h-3 rounded-full flex-shrink-0 border border-white/30"
-                          style={{ backgroundColor: tmpl.accentHex }}
-                        />
-                        <span className="font-bold text-xs text-white truncate">{tmpl.name}</span>
-                      </div>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded flex-shrink-0 ${
-                          isSelected ? 'bg-red-600 text-white' : 'bg-slate-800 text-slate-300'
-                        }`}
-                      >
-                        {isSelected ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Check className="w-2.5 h-2.5" /> Aktywny
-                          </span>
-                        ) : (
-                          tmpl.badge
-                        )}
+          <div className="grid grid-cols-2 gap-3">
+            {POSTER_TEMPLATES.map((tmpl) => {
+              const isSelected = config.templateId === tmpl.id;
+              return (
+                <button
+                  key={tmpl.id}
+                  type="button"
+                  onClick={() =>
+                    setConfig((prev) => ({
+                      ...prev,
+                      templateId: tmpl.id as PosterTemplateId,
+                    }))
+                  }
+                  className={`text-left p-2 rounded-xl border transition cursor-pointer flex flex-col gap-2 ${
+                    isSelected
+                      ? 'bg-slate-800 border-red-500 ring-2 ring-red-500/60 shadow-lg'
+                      : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'
+                  }`}
+                >
+                  <TemplateThumbnail templateId={tmpl.id} />
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="font-bold text-[11px] text-white leading-tight line-clamp-2">
+                      {tmpl.name}
+                    </span>
+                    {isSelected && (
+                      <span className="w-4 h-4 rounded-full bg-red-600 text-white flex items-center justify-center flex-shrink-0">
+                        <Check className="w-2.5 h-2.5" />
                       </span>
-                    </div>
-                    <p className="text-[11px] text-slate-300 mt-1.5 leading-snug">{tmpl.shortDesc}</p>
-                    <p className="text-[10px] text-slate-400 mt-1 italic">
-                      Zasada druku: {tmpl.printPrinciple}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
 
