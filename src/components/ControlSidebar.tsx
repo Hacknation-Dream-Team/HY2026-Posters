@@ -10,15 +10,12 @@ import {
   Sliders,
   Trash2,
   Database,
-  FileCode2,
   Check,
   AlertCircle,
-  Palette,
 } from 'lucide-react';
-import type { CustomTemplateSchema, PosterConfig, PosterTemplateId, PushpinState } from '../types/poster';
+import type { PosterConfig, PosterTemplateId, PushpinState } from '../types/poster';
 import { POSTER_TEMPLATES, getTemplateMeta } from '../constants/templates';
 import { searchAddress, type GeocodeResult } from '../services/geocodingService';
-import { TemplateEditorPanel } from './TemplateEditorPanel';
 import { TemplateThumbnail } from './TemplateThumbnail';
 
 interface ControlSidebarProps {
@@ -34,17 +31,8 @@ interface ControlSidebarProps {
     state: 'loading' | 'ready' | 'error';
     count: number;
     sourceModified?: string | null;
-    govUpdateAvailable?: boolean;
     error?: string;
   };
-  onOpenEditorAnalysis: () => void;
-  savedCustomTemplates: CustomTemplateSchema[];
-  activeCustomTemplate: CustomTemplateSchema;
-  onSelectCustomTemplate: (id: string) => void;
-  onUpdateActiveCustomTemplate: (updater: (prev: CustomTemplateSchema) => CustomTemplateSchema) => void;
-  onCreateNewCustomTemplate: (preset?: CustomTemplateSchema) => void;
-  onDeleteActiveCustomTemplate: () => void;
-  onImportCustomTemplate: (schema: CustomTemplateSchema) => void;
 }
 
 export const ControlSidebar: React.FC<ControlSidebarProps> = ({
@@ -57,16 +45,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   onDownloadPdf,
   isGeneratingPdf,
   dbStatus,
-  onOpenEditorAnalysis,
-  savedCustomTemplates,
-  activeCustomTemplate,
-  onSelectCustomTemplate,
-  onUpdateActiveCustomTemplate,
-  onCreateNewCustomTemplate,
-  onDeleteActiveCustomTemplate,
-  onImportCustomTemplate,
 }) => {
-  const [activeTab, setActiveTab] = useState<'location' | 'templates' | 'customize' | 'editor'>('location');
+  const [activeTab, setActiveTab] = useState<'location' | 'templates' | 'customize'>('location');
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<GeocodeResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -95,7 +75,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       }
     } catch (err) {
       console.warn(err);
-      setSearchError('Błąd połączenia z geokoderem OSM Nominatim. Możesz też kliknąć bezpośrednio na mapie.');
+      setSearchError('Nie udało się wyszukać adresu. Kliknij bezpośrednio na mapie, aby postawić pinezkę.');
     } finally {
       setIsSearching(false);
     }
@@ -131,15 +111,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               Generator map schronów
             </h1>
             <p className="text-slate-400 text-xs mt-1">
-              100% frontend (działa na GitHub Pages bez serwera)
+              Wygeneruj i wydrukuj plakat A4 dla swojej lokalizacji.
             </p>
           </div>
           <span
-            title={
-              dbStatus.sourceModified
-                ? `Źródło: dane.gov.pl (${new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')})`
-                : 'Lokalna baza obiektów ochronnych'
-            }
+            title="Liczba dostępnych obiektów ochronnych"
             className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 flex-shrink-0"
           >
             <Database className="w-3 h-3 text-emerald-400" />
@@ -150,16 +126,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         </div>
 
         {dbStatus.state === 'ready' && dbStatus.sourceModified && (
-          <div className="mt-2 text-[10px] text-slate-400 flex items-center justify-between gap-2">
-            <span>
-              Baza rządowa (dane.gov.pl):{' '}
-              <strong className="text-slate-200">
-                {new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')}
-              </strong>
-            </span>
-            {dbStatus.govUpdateAvailable && (
-              <span className="text-amber-300 font-semibold">Dostępna nowsza w API</span>
-            )}
+          <div className="mt-2 text-[10px] text-slate-400">
+            Aktualizacja bazy obiektów:{' '}
+            <strong className="text-slate-200">
+              {new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')}
+            </strong>
           </div>
         )}
 
@@ -171,11 +142,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         )}
 
         {/* TABS */}
-        <div className="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl mt-4 border border-slate-800 text-[11px] font-bold">
+        <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl mt-4 border border-slate-800 text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('location')}
-            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
+            className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeTab === 'location'
                 ? 'bg-red-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
@@ -187,7 +158,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('templates')}
-            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
+            className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeTab === 'templates'
                 ? 'bg-red-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
@@ -199,7 +170,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('customize')}
-            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
+            className={`py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeTab === 'customize'
                 ? 'bg-red-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
@@ -207,21 +178,6 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           >
             <Sliders className="w-3.5 h-3.5" />
             <span>Opcje</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('editor');
-              setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
-            }}
-            className={`py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer ${
-              activeTab === 'editor'
-                ? 'bg-violet-600 text-white shadow'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Palette className="w-3.5 h-3.5" />
-            <span>Edytor</span>
           </button>
         </div>
       </div>
@@ -232,7 +188,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">
-                1. Podaj adres budynku (lub wsp. lat, lng):
+                1. Podaj adres budynku:
               </label>
               <form onSubmit={handleSearch} className="flex gap-2">
                 <input
@@ -458,21 +414,6 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             </div>
           </div>
         )}
-
-        {activeTab === 'editor' && (
-          <TemplateEditorPanel
-            savedTemplates={savedCustomTemplates}
-            activeSchema={activeCustomTemplate}
-            onSelectSaved={(id) => {
-              onSelectCustomTemplate(id);
-              setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
-            }}
-            onUpdateActive={onUpdateActiveCustomTemplate}
-            onCreateNew={onCreateNewCustomTemplate}
-            onDeleteActive={onDeleteActiveCustomTemplate}
-            onImportSchema={onImportCustomTemplate}
-          />
-        )}
       </div>
 
       {/* FOOTER ACTIONS */}
@@ -504,15 +445,6 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             <span>{isGeneratingPdf ? 'Generuję...' : 'Pobierz PDF'}</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          onClick={onOpenEditorAnalysis}
-          className="w-full text-[11px] text-slate-400 hover:text-slate-200 py-1.5 px-2 rounded border border-slate-800 hover:border-slate-700 flex items-center justify-center gap-1.5 transition cursor-pointer"
-        >
-          <FileCode2 className="w-3.5 h-3.5 text-amber-400" />
-          <span>Analiza techniczna: Edytor Szablonów</span>
-        </button>
       </div>
     </aside>
   );

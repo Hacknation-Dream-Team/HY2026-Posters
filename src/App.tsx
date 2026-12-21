@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import type { CustomTemplateSchema, MapViewState, PosterConfig, PushpinState } from './types/poster';
+import type { MapViewState, PosterConfig, PushpinState } from './types/poster';
 import { DEFAULT_POSTER_CONFIG } from './constants/templates';
 import {
-  CUSTOM_TEMPLATE_PRESETS,
-  loadSavedCustomTemplates,
-  saveCustomTemplates,
-} from './constants/templateEditorPresets';
-import {
-  checkGovernmentDatasetStatus,
   findNearestShelters,
   loadShelterDatabase,
   type LoadedShelterDatabase,
@@ -17,7 +11,6 @@ import { reverseGeocode } from './services/geocodingService';
 import { exportPosterToPdf } from './services/pdfService';
 import { ControlSidebar } from './components/ControlSidebar';
 import { PosterPreview } from './components/PosterPreview';
-import { TemplateEditorAnalysisModal } from './components/TemplateEditorAnalysisModal';
 import { MapSlotProvider } from './components/MapSlotContext';
 import { PersistentShelterMap } from './components/ShelterMap';
 
@@ -27,20 +20,12 @@ export default function App() {
     state: 'loading' | 'ready' | 'error';
     count: number;
     sourceModified?: string | null;
-    govUpdateAvailable?: boolean;
     error?: string;
   }>({ state: 'loading', count: 0 });
 
   const [config, setConfig] = useState<PosterConfig>(DEFAULT_POSTER_CONFIG);
-  const [savedCustomTemplates, setSavedCustomTemplates] = useState<CustomTemplateSchema[]>(() =>
-    loadSavedCustomTemplates()
-  );
-  const [activeCustomId, setActiveCustomId] = useState<string>(
-    () => loadSavedCustomTemplates()[0]?.id || CUSTOM_TEMPLATE_PRESETS[0].id
-  );
   const [pushpin, setPushpin] = useState<PushpinState | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
-  const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
   const [flyTarget, setFlyTarget] = useState<{
     lat: number;
     lng: number;
@@ -69,13 +54,6 @@ export default function App() {
           count: db.totalCount,
           sourceModified: db.sourceModified,
         });
-        void checkGovernmentDatasetStatus(db.sourceModified).then((freshness) => {
-          if (!active || !freshness) return;
-          setDbStatus((prev) => ({
-            ...prev,
-            govUpdateAvailable: freshness.isNewerThanLocal,
-          }));
-        });
       })
       .catch((err) => {
         if (!active) return;
@@ -83,65 +61,13 @@ export default function App() {
         setDbStatus({
           state: 'error',
           count: 0,
-          error: err instanceof Error ? err.message : 'Nie udało się załadować lokalnej bazy schronów.',
+          error: err instanceof Error ? err.message : 'Nie udało się załadować bazy schronów.',
         });
       });
 
     return () => {
       active = false;
     };
-  }, []);
-
-  const activeCustomTemplate = useMemo(
-    () =>
-      savedCustomTemplates.find((t) => t.id === activeCustomId) ||
-      savedCustomTemplates[0] ||
-      CUSTOM_TEMPLATE_PRESETS[0],
-    [savedCustomTemplates, activeCustomId]
-  );
-
-  useEffect(() => {
-    saveCustomTemplates(savedCustomTemplates);
-  }, [savedCustomTemplates]);
-
-  const handleUpdateActiveCustomTemplate = useCallback(
-    (updater: (prev: CustomTemplateSchema) => CustomTemplateSchema) => {
-      setSavedCustomTemplates((prevList) =>
-        prevList.map((item) => (item.id === activeCustomTemplate.id ? updater(item) : item))
-      );
-      setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
-    },
-    [activeCustomTemplate.id]
-  );
-
-  const handleCreateNewCustomTemplate = useCallback(
-    (preset?: CustomTemplateSchema) => {
-      const base = preset || activeCustomTemplate;
-      const created: CustomTemplateSchema = {
-        ...base,
-        id: `custom-${Date.now()}`,
-        name: `${base.name} (kopia)`,
-      };
-      setSavedCustomTemplates((prev) => [...prev, created]);
-      setActiveCustomId(created.id);
-      setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
-    },
-    [activeCustomTemplate]
-  );
-
-  const handleDeleteActiveCustomTemplate = useCallback(() => {
-    setSavedCustomTemplates((prev) => {
-      if (prev.length <= 1) return prev;
-      const next = prev.filter((t) => t.id !== activeCustomTemplate.id);
-      setActiveCustomId(next[0].id);
-      return next;
-    });
-  }, [activeCustomTemplate.id]);
-
-  const handleImportCustomTemplate = useCallback((schema: CustomTemplateSchema) => {
-    setSavedCustomTemplates((prev) => [...prev, schema]);
-    setActiveCustomId(schema.id);
-    setConfig((prev) => ({ ...prev, templateId: 'custom-editor' }));
   }, []);
 
   const nearestShelters = useMemo(() => {
@@ -216,7 +142,7 @@ export default function App() {
       await exportPosterToPdf(container, `Plakat_Schrony_${safeTemplate}.pdf`);
     } catch (err) {
       console.error('Błąd podczas generowania PDF:', err);
-      alert('Nie udało się wygenerować pliku PDF. Sprawdź konsolę przeglądarki.');
+      alert('Nie udało się wygenerować pliku PDF.');
     } finally {
       setIsGeneratingPdf(false);
     }
@@ -243,34 +169,19 @@ export default function App() {
           onDownloadPdf={handleDownloadPdf}
           isGeneratingPdf={isGeneratingPdf}
           dbStatus={dbStatus}
-          onOpenEditorAnalysis={() => setIsAnalysisOpen(true)}
-          savedCustomTemplates={savedCustomTemplates}
-          activeCustomTemplate={activeCustomTemplate}
-          onSelectCustomTemplate={(id) => setActiveCustomId(id)}
-          onUpdateActiveCustomTemplate={handleUpdateActiveCustomTemplate}
-          onCreateNewCustomTemplate={handleCreateNewCustomTemplate}
-          onDeleteActiveCustomTemplate={handleDeleteActiveCustomTemplate}
-          onImportCustomTemplate={handleImportCustomTemplate}
         />
 
         <main className="poster-print-main flex-1 flex flex-col min-w-0 h-full bg-slate-300 overflow-hidden">
-          {/* SCALED A4 PREVIEW AREA */}
           <div className="flex-1 min-h-0 overflow-hidden print:overflow-visible">
             <PosterPreview
               posterContainerRef={posterContainerRef}
               config={config}
-              customSchema={activeCustomTemplate}
               pushpin={pushpin}
               nearestShelters={nearestShelters}
               generatedDate={generatedDate}
             />
           </div>
         </main>
-
-        <TemplateEditorAnalysisModal
-          isOpen={isAnalysisOpen}
-          onClose={() => setIsAnalysisOpen(false)}
-        />
       </div>
     </MapSlotProvider>
   );
