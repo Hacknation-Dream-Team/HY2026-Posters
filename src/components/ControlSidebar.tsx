@@ -13,7 +13,6 @@ import {
   Check,
   AlertCircle,
   WifiOff,
-  HardDriveDownload,
   RefreshCw,
 } from 'lucide-react';
 import type { PosterConfig, PosterTemplateId, PushpinState } from '../types/poster';
@@ -152,15 +151,6 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   Offline
                 </span>
               )}
-              {pwaStatus.offlineReady && (
-                <span
-                  title="Aplikacja i baza schronów zapisane lokalnie do pracy bez internetu"
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-semibold"
-                >
-                  <Check className="w-2.5 h-2.5" />
-                  Gotowe offline
-                </span>
-              )}
               {pwaStatus.hasUpdate && (
                 <button
                   type="button"
@@ -173,17 +163,6 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               )}
             </div>
           </div>
-        )}
-
-        {pwaStatus.canInstall && (
-          <button
-            type="button"
-            onClick={() => void pwaStatus.promptInstall()}
-            className="mt-2.5 w-full py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
-          >
-            <HardDriveDownload className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Zainstaluj jako aplikację (offline)</span>
-          </button>
         )}
 
         {dbStatus.state === 'error' && (
