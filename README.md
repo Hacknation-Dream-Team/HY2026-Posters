@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ Generator Plakatów Schronowych (A4)
+# 🛡️ Generator Plakatów Schronowych
 
 **Wygeneruj i wydrukuj czytelny plakat A4 z najbliższymi schronami i miejscami ukrycia dla dowolnego adresu w Polsce.**
 
