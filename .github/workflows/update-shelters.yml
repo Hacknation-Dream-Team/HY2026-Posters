@@ -1,0 +1,37 @@
+name: Sync Government Shelter Database
+
+on:
+  schedule:
+    # Twice a week (Monday & Thursday at 05:15 UTC) to stay in sync with dane.gov.pl weekly updates
+    - cron: '15 5 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch latest shelter CSV from dane.gov.pl / gdziesieukryc.pl
+        run: node scripts/sync-shelters.mjs
+
+      - name: Commit updated public/data/shelters.json if changed
+        run: |
+          if git diff --quiet public/data/shelters.json; then
+            echo "No changes in shelter dataset."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/shelters.json
+          git commit -m "chore: update shelter dataset from dane.gov.pl"
+          git push

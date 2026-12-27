@@ -1,43 +1,55 @@
-Podczas prac nad projektem oraz w jego strukturze wspierano modelami sztucznej inteligencji, w tym:
+<div align="center">
 
-- Gemini Pro 3.1
-- Flash 3.6
-- Flash 3.7
-- Flash 3.8
-- Gemini Omni 1.1 Flash
-- Sonet 5.5
-- Fade 5.1
+# 🛡️ Generator Plakatów Schronowych
 
-# React + TypeScript + Vite
+**Wygeneruj i wydrukuj czytelny plakat A4 z najbliższymi schronami i miejscami ukrycia dla dowolnego adresu w Polsce.**
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+<!-- ### 🌐 [👉 Otwórz aplikację online (GitHub Pages)](https://TWOJ-LOGIN.github.io/HY2026-Posters/) -->
 
-Currently, two official plugins are available:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Podgląd aplikacji — Generator Map Schronów](docs/screenshot.png)
 
-## React Compiler
+</div>
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## Po co jest ta aplikacja?
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+W sytuacji zagrożenia liczy się szybka i jasna informacja. **Generator Map Schronów** pozwala mieszkańcom, wspólnotom mieszkaniowym, zarządcom nieruchomości oraz instytucjom w kilkanaście sekund przygotować gotowy do druku **plakat informacyjny A4** (np. na klatkę schodową lub tablicę ogłoszeń).
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+**Co robi aplikacja:**
+- 📍 **Wskazuje 3 najbliższe obiekty ochronne** (z bazy ~90 000 punktów z `dane.gov.pl`) wraz z odległością, czasem dojścia i dostępnością.
+- 🗺️ **Pozwala wybrać lokalizację** przez wyszukiwarkę adresu, GPS lub kliknięcie bezpośrednio na mapie.
+- 🎨 **Oferuje 5 gotowych szablonów A4** (alarmowy, czarno-biały do taniego druku, ISO, dla wspólnot, z dużym kodem QR) oraz **edytor własnych układów**.
+- 🖨️ **Druk i eksport do PDF** działają w 100% po stronie przeglądarki (bez backendu, również jako PWA).
+
+---
+
+## Uruchomienie lokalne
+
+Wymagany **Node.js 20+**.
+
+```bash
+# 1. Sklonuj repozytorium i wejdź do folderu projektu
+git clone https://github.com/TWOJ-LOGIN/HY2026-Posters.git
+cd HY2026-Posters
+
+# 2. Zainstaluj zależności
+npm install
+
+# 3. Uruchom aplikację lokalnie
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+*(Opcjonalnie: `npm run build:data` odświeża lokalną bazę schronów `public/data/shelters.json` z API `dane.gov.pl`.)*
 
+---
+
+## Wersja statyczna
+
+Aplikacja działa w 100% po stronie przeglądarki (bez backendu) i może być hostowana na dowolnym serwerze plików statycznych:
+
+```bash
+# Zbuduj statyczną paczkę produkcyjną do katalogu dist/
+npm run build
+```
