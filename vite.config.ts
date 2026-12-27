@@ -48,7 +48,7 @@ export default defineConfig({
     maplibreWorkerPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons.svg', 'style.json'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: './',
         name: 'Generator Plakatów Schronowych — Ochrona Ludności A4',
@@ -96,7 +96,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern:
-              /^https:\/\/(tile\.openstreetmap\.org|tiles\.openfreemap\.org|api\.maptiler\.com|klokantech\.github\.io|maputnik\.github\.io|orangemug\.github\.io)\/.*/i,
+              /^https:\/\/(tile\.openstreetmap\.org|tiles\.openfreemap\.org|klokantech\.github\.io|maputnik\.github\.io|orangemug\.github\.io)\/.*/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'map-tiles-and-styles',

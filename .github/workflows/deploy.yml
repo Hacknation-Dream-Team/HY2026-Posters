@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      - hackhaton
-      - Project-F
   workflow_dispatch:
 
 permissions:

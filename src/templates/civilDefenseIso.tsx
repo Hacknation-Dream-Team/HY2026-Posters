@@ -76,7 +76,9 @@ export const CivilDefenseIsoTemplate: React.FC<PosterTemplateProps> = ({
             }}
           >
             <div style={{ fontSize: '8px', fontWeight: 800, textTransform: 'uppercase' }}>Alarm</div>
-            <div style={{ fontSize: '18px', fontWeight: 900, lineHeight: 1 }}>112</div>
+            <div style={{ fontSize: '18px', fontWeight: 900, lineHeight: 1 }}>
+              {config.emergencyContacts[0]?.number || '112'}
+            </div>
           </div>
         </div>
       </div>

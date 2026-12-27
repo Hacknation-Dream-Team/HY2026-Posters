@@ -126,6 +126,7 @@ export const PersistentShelterMap: React.FC<PersistentShelterMapProps> = ({
   const { hostElement, mapRef } = useMapSlotContext();
   const styleReadyRef = useRef(false);
   const fallbackAttemptRef = useRef(0);
+  const attachingLayerRef = useRef(false);
   const pushpinMarkerRef = useRef<maplibregl.Marker | null>(null);
   const nearestMarkersRef = useRef<maplibregl.Marker[]>([]);
   const onPlacePinRef = useRef(onPlacePin);
@@ -140,6 +141,8 @@ export const PersistentShelterMap: React.FC<PersistentShelterMapProps> = ({
   }, [shelterDb]);
 
   const attachShelterLayer = async (map: MapLibreMap, db: LoadedShelterDatabase) => {
+    if (attachingLayerRef.current) return;
+    attachingLayerRef.current = true;
     try {
       if (!map.hasImage('civil-defense-icon')) {
         const imgEl = await svgToImage(CIVIL_DEFENSE_SVG);
@@ -210,11 +213,13 @@ export const PersistentShelterMap: React.FC<PersistentShelterMapProps> = ({
       }
     } catch (err) {
       console.error('Błąd dodawania warstwy schronów na mapę:', err);
+    } finally {
+      attachingLayerRef.current = false;
     }
   };
 
   useEffect(() => {
-    const primaryStyleUrl = `${import.meta.env.BASE_URL || './'}style.json`;
+    const primaryStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
     const initialView = viewStateRef.current;
 
     const map = new maplibregl.Map({
@@ -247,7 +252,6 @@ export const PersistentShelterMap: React.FC<PersistentShelterMapProps> = ({
     };
 
     map.on('style.load', handleStyleLoad);
-    map.on('load', handleStyleLoad);
 
     map.on('moveend', () => {
       const center = map.getCenter();
@@ -258,16 +262,12 @@ export const PersistentShelterMap: React.FC<PersistentShelterMapProps> = ({
     });
 
     map.on('error', (e: { error?: { message?: string } }) => {
-      const msg = e?.error?.message || '';
+      const msg = (e?.error?.message || '').toLowerCase();
       if (
         fallbackAttemptRef.current === 0 &&
-        (msg.includes('style.json') || msg.includes('maptiler') || msg.includes('Failed to fetch'))
+        (msg.includes('openfreemap') || msg.includes('failed to fetch') || msg.includes('networkerror'))
       ) {
         fallbackAttemptRef.current = 1;
-        console.warn('Przełączanie stylu mapy na OpenFreeMap Liberty fallback...');
-        map.setStyle('https://tiles.openfreemap.org/styles/liberty');
-      } else if (fallbackAttemptRef.current === 1 && msg.includes('openfreemap')) {
-        fallbackAttemptRef.current = 2;
         console.warn('Przełączanie stylu mapy na raster OSM fallback...');
         map.setStyle(FALLBACK_RASTER_STYLE);
       }

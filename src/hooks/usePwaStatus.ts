@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -10,12 +10,14 @@ export interface PwaStatus {
   isOnline: boolean;
   offlineReady: boolean;
   canInstall: boolean;
+  hasUpdate: boolean;
   promptInstall: () => Promise<void>;
+  applyUpdate: () => Promise<void>;
 }
 
 /**
  * Registers the PWA service worker and tracks offline readiness, connectivity,
- * and native install prompt availability.
+ * update availability, and native install prompt availability.
  */
 export function usePwaStatus(): PwaStatus {
   const [isOnline, setIsOnline] = useState(() =>
@@ -26,7 +28,9 @@ export function usePwaStatus(): PwaStatus {
       ? Boolean(navigator.serviceWorker.controller)
       : false
   );
+  const [hasUpdate, setHasUpdate] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const updateSwRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -47,13 +51,13 @@ export function usePwaStatus(): PwaStatus {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
 
-    const updateSW = registerSW({
+    updateSwRef.current = registerSW({
       immediate: true,
       onOfflineReady() {
         setOfflineReady(true);
       },
       onNeedRefresh() {
-        void updateSW(true);
+        setHasUpdate(true);
       },
     });
 
@@ -74,10 +78,17 @@ export function usePwaStatus(): PwaStatus {
     }
   }, [deferredPrompt]);
 
+  const applyUpdate = useCallback(async () => {
+    if (!updateSwRef.current) return;
+    await updateSwRef.current(true);
+  }, []);
+
   return {
     isOnline,
     offlineReady,
     canInstall: Boolean(deferredPrompt),
+    hasUpdate,
     promptInstall,
+    applyUpdate,
   };
 }

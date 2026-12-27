@@ -60,7 +60,9 @@ export const HighContrastMonoTemplate: React.FC<PosterTemplateProps> = ({
           }}
         >
           <div style={{ fontSize: '9px', fontWeight: 800, textTransform: 'uppercase' }}>Alarm</div>
-          <div style={{ fontSize: '22px', fontWeight: 900, lineHeight: 1 }}>112</div>
+          <div style={{ fontSize: '22px', fontWeight: 900, lineHeight: 1 }}>
+            {config.emergencyContacts[0]?.number || '112'}
+          </div>
         </div>
       </div>
 

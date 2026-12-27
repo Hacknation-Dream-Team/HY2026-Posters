@@ -55,6 +55,7 @@ export const MapSlot: React.FC<{ grayscale?: boolean; className?: string }> = ({
   return (
     <div
       ref={slotRef}
+      data-map-grayscale={grayscale ? 'true' : undefined}
       className={`w-full h-full relative ${className}`}
       style={{ filter: grayscale ? 'grayscale(100%) contrast(1.15)' : undefined }}
     />

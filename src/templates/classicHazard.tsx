@@ -207,7 +207,7 @@ export const ClassicHazardTemplate: React.FC<PosterTemplateProps> = ({
           </div>
         )}
 
-        {(config.localNote || (config.showQrCode && pushpin)) ? (
+        {(config.localNote || config.showInstructions || (config.showQrCode && pushpin)) ? (
           <div
             style={{
               display: 'flex',
@@ -219,7 +219,7 @@ export const ClassicHazardTemplate: React.FC<PosterTemplateProps> = ({
             }}
           >
             <div style={{ flex: 1 }}>
-              {config.localNote ? (
+              {config.localNote && (
                 <div
                   style={{
                     backgroundColor: '#fef3c7',
@@ -234,7 +234,8 @@ export const ClassicHazardTemplate: React.FC<PosterTemplateProps> = ({
                 >
                   UWAGI LOKALNE: {config.localNote}
                 </div>
-              ) : (
+              )}
+              {config.showInstructions && (
                 <div style={{ fontSize: '10px', fontWeight: 700, color: '#4b5563' }}>
                   W razie ogłoszenia alarmu zamknij okna, odłącz gaz i prąd oraz udaj się niezwłocznie do najbliższego schronu.
                 </div>
@@ -261,14 +262,13 @@ export const ClassicHazardTemplate: React.FC<PosterTemplateProps> = ({
               paddingTop: '6px',
               borderTop: '1px solid #e5e7eb',
               display: 'flex',
-              justifyContent: 'space-between',
+              justifyContent: 'flex-end',
               fontSize: '10px',
               fontWeight: 700,
               color: '#6b7280',
               textTransform: 'uppercase',
             }}
           >
-            <span>W razie ogłoszenia alarmu udaj się niezwłocznie do najbliższego schronu</span>
             <span>Data wygenerowania: {generatedDate}</span>
           </div>
         )}

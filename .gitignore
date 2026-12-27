@@ -7,18 +7,34 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & builds
 node_modules
 dist
 dist-ssr
+dev-dist
+coverage
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
 *.local
+
+# Caches
+.cache
+.eslintcache
+.oxlintcache
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*~

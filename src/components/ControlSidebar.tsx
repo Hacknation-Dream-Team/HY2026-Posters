@@ -14,6 +14,7 @@ import {
   AlertCircle,
   WifiOff,
   HardDriveDownload,
+  RefreshCw,
 } from 'lucide-react';
 import type { PosterConfig, PosterTemplateId, PushpinState } from '../types/poster';
 import type { PwaStatus } from '../hooks/usePwaStatus';
@@ -130,13 +131,19 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </span>
         </div>
 
-        {dbStatus.state === 'ready' && dbStatus.sourceModified && (
+        {dbStatus.state === 'ready' && (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
             <span>
-              Aktualizacja bazy obiektów:{' '}
-              <strong className="text-slate-200">
-                {new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')}
-              </strong>
+              {dbStatus.sourceModified ? (
+                <>
+                  Aktualizacja bazy obiektów:{' '}
+                  <strong className="text-slate-200">
+                    {new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')}
+                  </strong>
+                </>
+              ) : (
+                'Lokalna baza obiektów gotowa'
+              )}
             </span>
             <div className="flex items-center gap-1.5">
               {!pwaStatus.isOnline && (
@@ -153,6 +160,16 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   <Check className="w-2.5 h-2.5" />
                   Gotowe offline
                 </span>
+              )}
+              {pwaStatus.hasUpdate && (
+                <button
+                  type="button"
+                  onClick={() => void pwaStatus.applyUpdate()}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-950/80 hover:bg-blue-900 border border-blue-700 text-blue-200 font-semibold cursor-pointer"
+                >
+                  <RefreshCw className="w-2.5 h-2.5" />
+                  Aktualizuj
+                </button>
               )}
             </div>
           </div>
@@ -429,7 +446,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 { key: 'showWalkTime', label: 'Szacowany czas marszu (~min)' },
                 { key: 'showAvailability', label: 'Dostępność obiektu (Całodobowa / Na żądanie)' },
                 { key: 'showInstructions', label: 'Kroki bezpieczeństwa przed wyjściem' },
-                { key: 'showSirenGuide', label: 'Legenda sygnałów syren alarmowych' },
+                ...(config.templateId === 'civil-defense-iso'
+                  ? [{ key: 'showSirenGuide', label: 'Legenda sygnałów syren alarmowych' }]
+                  : []),
               ].map((opt) => (
                 <label key={opt.key} className="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
                   <span>{opt.label}</span>

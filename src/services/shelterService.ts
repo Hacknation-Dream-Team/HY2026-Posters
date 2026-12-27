@@ -45,12 +45,6 @@ export interface LoadedShelterDatabase {
   syncedAt: string | null;
 }
 
-export interface GovDatasetFreshness {
-  latestModified: string | null;
-  resourceUrl: string | null;
-  isNewerThanLocal: boolean;
-}
-
 let cachedPromise: Promise<LoadedShelterDatabase> | null = null;
 
 function buildIndexFromPoints(
@@ -146,34 +140,6 @@ function parseCompactPayload(payload: CompactShelterPayload): LoadedShelterDatab
   return buildIndexFromPoints(points);
 }
 
-function parseRawGeoJson(
-  raw: ShelterGeoJsonCollection<Partial<ShelterFeatureProperties>>
-): LoadedShelterDatabase {
-  const features = Array.isArray(raw.features) ? raw.features : [];
-  const points: ShelterPoint[] = [];
-
-  for (let i = 0; i < features.length; i++) {
-    const f = features[i];
-    const coords = f?.geometry?.coordinates;
-    if (!Array.isArray(coords) || coords.length < 2) continue;
-    const p = f.properties || {};
-    points.push({
-      lng: coords[0],
-      lat: coords[1],
-      id: p.id || `SCH-${i}`,
-      nazwa: p.nazwa || 'Miejsce ochronne',
-      rodzaj: p.rodzaj || 'Obiekt ochrony ludności',
-      adres: p.adres || 'Brak dokładnego adresu',
-      gmina: p.gmina || '',
-      powiat: p.powiat || '',
-      wojewodztwo: p.wojewodztwo || '',
-      dostepnosc: p.dostepnosc || 'Brak danych',
-    });
-  }
-
-  return buildIndexFromPoints(points);
-}
-
 /**
  * Loads the static JSON shelter database (synced from dane.gov.pl via GitHub Actions)
  * and builds a typed-array index for <2ms nearest-shelter lookups in the browser.
@@ -185,62 +151,21 @@ export function loadShelterDatabase(): Promise<LoadedShelterDatabase> {
     const base = import.meta.env.BASE_URL || './';
     const compactUrl = `${base}data/shelters.json`;
 
-    try {
-      const response = await fetch(compactUrl);
-      if (response.ok) {
-        const data = (await response.json()) as CompactShelterPayload;
-        if (data && Array.isArray(data.items)) {
-          return parseCompactPayload(data);
-        }
-      }
-    } catch (err) {
-      console.warn('Nie udało się wczytać skompresowanej bazy schronów, próba fallback:', err);
+    const response = await fetch(compactUrl);
+    if (!response.ok) {
+      throw new Error(`Nie znaleziono lokalnej bazy schronów (${compactUrl}, HTTP ${response.status})`);
     }
-
-    const fallbackUrl = `${base}schrony.geojson`;
-    const fallbackRes = await fetch(fallbackUrl);
-    if (!fallbackRes.ok) {
-      throw new Error(`Nie znaleziono lokalnej bazy schronów (${compactUrl} ani ${fallbackUrl})`);
+    const data = (await response.json()) as CompactShelterPayload;
+    if (!data || !Array.isArray(data.items)) {
+      throw new Error('Nieprawidłowy format bazy schronów.');
     }
-    const rawGeoJson = (await fallbackRes.json()) as ShelterGeoJsonCollection<
-      Partial<ShelterFeatureProperties>
-    >;
-    return parseRawGeoJson(rawGeoJson);
+    return parseCompactPayload(data);
   })().catch((error) => {
     cachedPromise = null;
     throw error;
   });
 
   return cachedPromise;
-}
-
-/**
- * Checks live metadata from dane.gov.pl (CORS-enabled) to see when KG PSP last updated the registry.
- */
-export async function checkGovernmentDatasetStatus(
-  localModified: string | null
-): Promise<GovDatasetFreshness | null> {
-  try {
-    const res = await fetch('https://api.dane.gov.pl/1.4/datasets/28058/resources');
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
-      data?: Array<{ attributes?: { format?: string; modified?: string; file_url?: string } }>;
-    };
-    const csvMeta =
-      json.data?.find((item) => item?.attributes?.format === 'csv') || json.data?.[0];
-    const latestModified = csvMeta?.attributes?.modified || null;
-    const isNewerThanLocal =
-      Boolean(latestModified && localModified) &&
-      new Date(latestModified!).getTime() > new Date(localModified!).getTime();
-
-    return {
-      latestModified,
-      resourceUrl: csvMeta?.attributes?.file_url || null,
-      isNewerThanLocal,
-    };
-  } catch {
-    return null;
-  }
 }
 
 export function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {

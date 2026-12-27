@@ -135,7 +135,7 @@ export const EmptySheltersPrompt: React.FC<{ mono?: boolean }> = ({ mono = false
       <span>Wskaż punkt na mapie lub wpisz adres w panelu</span>
     </div>
     <p style={{ color: '#4b5563', fontSize: '11px', margin: 0 }}>
-      Po postawieniu pinezki automatycznie wyznaczymy 3 najbliższe obiekty ochronne z bazy 86 520 schronów w Polsce.
+      Po postawieniu pinezki automatycznie wyznaczymy 3 najbliższe obiekty ochronne z ogólnopolskiej bazy schronów.
     </p>
   </div>
 );
