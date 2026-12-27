@@ -13,6 +13,7 @@ import { ControlSidebar } from './components/ControlSidebar';
 import { PosterPreview } from './components/PosterPreview';
 import { MapSlotProvider } from './components/MapSlotContext';
 import { PersistentShelterMap } from './components/ShelterMap';
+import { usePwaStatus } from './hooks/usePwaStatus';
 
 export default function App() {
   const [shelterDb, setShelterDb] = useState<LoadedShelterDatabase | null>(null);
@@ -26,6 +27,7 @@ export default function App() {
   const [config, setConfig] = useState<PosterConfig>(DEFAULT_POSTER_CONFIG);
   const [pushpin, setPushpin] = useState<PushpinState | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const pwaStatus = usePwaStatus();
   const [flyTarget, setFlyTarget] = useState<{
     lat: number;
     lng: number;
@@ -169,6 +171,7 @@ export default function App() {
           onDownloadPdf={handleDownloadPdf}
           isGeneratingPdf={isGeneratingPdf}
           dbStatus={dbStatus}
+          pwaStatus={pwaStatus}
         />
 
         <main className="poster-print-main flex-1 flex flex-col min-w-0 h-full bg-slate-300 overflow-hidden">

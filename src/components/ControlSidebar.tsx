@@ -12,8 +12,11 @@ import {
   Database,
   Check,
   AlertCircle,
+  WifiOff,
+  HardDriveDownload,
 } from 'lucide-react';
 import type { PosterConfig, PosterTemplateId, PushpinState } from '../types/poster';
+import type { PwaStatus } from '../hooks/usePwaStatus';
 import { POSTER_TEMPLATES, getTemplateMeta } from '../constants/templates';
 import { searchAddress, type GeocodeResult } from '../services/geocodingService';
 import { TemplateThumbnail } from './TemplateThumbnail';
@@ -33,6 +36,7 @@ interface ControlSidebarProps {
     sourceModified?: string | null;
     error?: string;
   };
+  pwaStatus: PwaStatus;
 }
 
 export const ControlSidebar: React.FC<ControlSidebarProps> = ({
@@ -45,6 +49,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   onDownloadPdf,
   isGeneratingPdf,
   dbStatus,
+  pwaStatus,
 }) => {
   const [activeTab, setActiveTab] = useState<'location' | 'templates' | 'customize'>('location');
   const [query, setQuery] = useState('');
@@ -126,12 +131,42 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
         </div>
 
         {dbStatus.state === 'ready' && dbStatus.sourceModified && (
-          <div className="mt-2 text-[10px] text-slate-400">
-            Aktualizacja bazy obiektów:{' '}
-            <strong className="text-slate-200">
-              {new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')}
-            </strong>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+            <span>
+              Aktualizacja bazy obiektów:{' '}
+              <strong className="text-slate-200">
+                {new Date(dbStatus.sourceModified).toLocaleDateString('pl-PL')}
+              </strong>
+            </span>
+            <div className="flex items-center gap-1.5">
+              {!pwaStatus.isOnline && (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-700/70 text-amber-300 font-semibold">
+                  <WifiOff className="w-2.5 h-2.5" />
+                  Offline
+                </span>
+              )}
+              {pwaStatus.offlineReady && (
+                <span
+                  title="Aplikacja i baza schronów zapisane lokalnie do pracy bez internetu"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-semibold"
+                >
+                  <Check className="w-2.5 h-2.5" />
+                  Gotowe offline
+                </span>
+              )}
+            </div>
           </div>
+        )}
+
+        {pwaStatus.canInstall && (
+          <button
+            type="button"
+            onClick={() => void pwaStatus.promptInstall()}
+            className="mt-2.5 w-full py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <HardDriveDownload className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Zainstaluj jako aplikację (offline)</span>
+          </button>
         )}
 
         {dbStatus.state === 'error' && (
